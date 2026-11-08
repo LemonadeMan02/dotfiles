@@ -57,7 +57,7 @@ hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ mode = "maximized"
 -- Fullscreen reale: copre anche la barra
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(exitCmd))                  -- Uscita dalla sessione
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd(exitCmd))          -- Uscita dalla sessione (con SHIFT: SUPER+M da solo si preme per sbaglio)
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session")) -- Lock
 
 
