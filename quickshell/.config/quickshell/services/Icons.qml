@@ -33,6 +33,7 @@ Singleton {
   readonly property string sleep:    "󰒲" // nf-md-power_sleep
   readonly property string restart:  "" // nf-md-restart
   readonly property string shutdown: "" // nf-md-power
+  readonly property string windows:  "󰖳" // nf-md-microsoft_windows
 
   // ── Interfaccia ─────────────────────────────────────────────────────
   readonly property string light:   "󰌵" // nf-md-white_balance_sunny

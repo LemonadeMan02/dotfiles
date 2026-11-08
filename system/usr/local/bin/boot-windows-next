@@ -1,0 +1,31 @@
+#!/bin/sh
+# Fa ripartire Windows al prossimo avvio, e anche ai successivi finché nel menu non si sceglie Arch.
+#
+# Con `default @saved` systemd-boot avvia la voce in LoaderEntryLastBooted, che aggiorna a ogni
+# avvio scelto da menu. Una voce one-shot (systemctl reboot --boot-loader-entry) invece non viene
+# salvata: Windows partiva, ma il primo riavvio di Windows Update tornava in Arch. Qui si scrive
+# direttamente la voce salvata, come se Windows fosse stato scelto dal menu.
+#
+# Gira come root via sudo senza password (/etc/sudoers.d/boot-windows-next): non prende argomenti
+# e scrive solo questa variabile.
+set -eu
+
+entry=auto-windows
+# GUID delle variabili di systemd-boot (Boot Loader Interface)
+var=/sys/firmware/efi/efivars/LoaderEntryLastBooted-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+entries=/sys/firmware/efi/efivars/LoaderEntries-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+
+# Solo se systemd-boot ha visto Windows a questo avvio: una voce inesistente farebbe ripiegare sul default.
+# LoaderEntries: 4 byte di attributi, poi nomi UTF-16LE separati da NUL.
+if ! tail -c +5 "$entries" | iconv -f UTF-16LE -t UTF-8 | tr '\0' '\n' | grep -qx "$entry"; then
+  echo "boot-windows-next: systemd-boot non elenca $entry" >&2
+  exit 1
+fi
+
+# efivarfs rende immutabili le variabili che non conosce: va sbloccata prima di scriverla.
+[ -e "$var" ] && chattr -i "$var"
+
+# Attributi NV|BS|RT (07 00 00 00) e valore UTF-16LE con NUL finale, come lo scrive systemd-boot.
+# Una sola write(): efivarfs tratta ogni write come una SetVariable completa.
+{ printf '\007\000\000\000'; printf '%s\000' "$entry" | iconv -f UTF-8 -t UTF-16LE; } \
+  | dd of="$var" bs=4096 count=1 iflag=fullblock conv=notrunc status=none

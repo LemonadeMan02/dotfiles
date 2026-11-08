@@ -238,7 +238,7 @@ Se il lock smette di rispondere: da un altro TTY, `systemctl --user restart qs-l
 
 ### Avvio
 
-Dal menu di GRUB si vedono le righe del kernel e di systemd (`[  OK  ] Started ...`), poi il lock. GRUB avvia una UKI (`/boot/EFI/Linux/arch-linux.efi`): kernel, initramfs e riga di comando stanno in un unico file generato da mkinitcpio, quindi `GRUB_CMDLINE_LINUX_DEFAULT` in `/etc/default/grub` non ha effetto; la riga di comando è `/etc/kernel/cmdline` più gli eventuali file in `/etc/cmdline.d/`.
+Dal menu di systemd-boot si vedono le righe del kernel e di systemd (`[  OK  ] Started ...`), poi il lock. systemd-boot avvia una UKI (`/boot/EFI/Linux/arch-linux.efi`): kernel, initramfs e riga di comando stanno in un unico file generato da mkinitcpio, che systemd-boot trova da solo senza file in `/boot/loader/entries/`; la riga di comando è `/etc/kernel/cmdline` più gli eventuali file in `/etc/cmdline.d/`.
 
 Le righe di avvio non rallentano il boot, quindi restano. Il resto è zitto:
 
@@ -260,6 +260,65 @@ sudo mkinitcpio -P
 Per tornare all'avvio silenzioso (https://wiki.archlinux.org/title/Silent_boot): `quiet loglevel=3 rd.udev.log_level=3 systemd.show_status=false` in `/etc/cmdline.d/silent.conf`, poi `sudo mkinitcpio -P`.
 
 `seatd` su questa macchina risulta abilitato, ma non serve: la sessione passa da `systemd-logind`. Non si abilita.
+
+### Dual boot con Windows
+
+Windows serve solo per League of Legends: Vanguard non gira su Linux né in macchina virtuale, e può chiedere TPM 2.0, Secure Boot, Memory Integrity e IOMMU (https://support.riotgames.com/en-us/riot/performance/vanguard-security-requirements). Windows sta sull'NVMe, 150 GiB dopo la partizione di Arch, e usa la stessa ESP (`/boot`, 1 GiB): systemd-boot trova `EFI/Microsoft/Boot/bootmgfw.efi` e aggiunge da solo la voce `auto-windows`.
+
+**1. Spazio.** btrfs si restringe da montato. Prima il filesystem con margine, poi la partizione, poi il filesystem torna a riempirla; PARTUUID e UUID non cambiano, quindi `fstab` e la riga di comando restano valide. p2 inizia a 1025 MiB, quindi la fine a 781 GiB lascia ~780 GiB ad Arch:
+
+```fish
+sudo btrfs filesystem resize 770G /
+sudo parted /dev/nvme0n1 resizepart 2 781GiB
+sudo btrfs filesystem resize max /
+lsblk /dev/nvme0n1
+```
+
+**2. Menu.** In `/boot/loader/loader.conf` (non versionato) `timeout 3`: con `0` il menu compare solo tenendo premuto Spazio. Più `default @saved`: riparte l'ultimo sistema avviato, così i riavvii di Windows Update tornano in Windows invece di finire in Arch.
+
+**3. Installazione.** Chiavetta con Ventoy (AUR `ventoy-bin`) e l'ISO di Windows 11: `install.wim` supera i 4 GiB, quindi una copia a mano su FAT32 non basta. Secure Boot ancora spento: all'installazione basta che la scheda lo supporti. Installazione personalizzata, solo lo **spazio non allocato** sul disco da ~930 GB, senza toccare la partizione EFI. Account locale.
+
+**4. Windows, al primo avvio**, da terminale amministratore:
+
+```
+powercfg /h off
+reg add "HKLM\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f
+```
+
+Il primo spegne l'avvio rapido, che lascia l'NTFS ibernato e impedisce a ntfs3 di montare `/mnt/HDD`. Il secondo fa leggere l'orologio in UTC come Arch. Poi va spenta la crittografia del dispositivo (Impostazioni → Privacy e sicurezza): accendere il Secure Boot cambia le misure del TPM e BitLocker chiederebbe la chiave di ripristino.
+
+**5. Secure Boot con chiavi proprie** (https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#sbctl). Nel BIOS: Secure Boot → Key Management → cancellare le chiavi (Setup Mode), Secure Boot ancora spento. Poi:
+
+```fish
+sudo pacman -S sbctl
+sbctl status                      # Setup Mode: Enabled
+sudo sbctl create-keys
+sudo sbctl enroll-keys -m
+sudo sbctl sign -s -o /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed /usr/lib/systemd/boot/efi/systemd-bootx64.efi
+sudo bootctl install
+sudo sbctl sign -s /boot/EFI/BOOT/BOOTX64.EFI
+sudo sbctl sign -s /boot/EFI/Linux/arch-linux.efi
+sudo sbctl sign -s /boot/EFI/Linux/arch-linux-fallback.efi
+sudo sbctl verify
+```
+
+`-m` aggiunge le chiavi Microsoft: senza, non partono Windows e le option ROM (la scheda video, schermo nero già nel BIOS). Il `.signed` accanto all'originale è quello che `bootctl` installa e aggiorna, quindi systemd-boot resta firmato; la UKI la rifirma l'hook di sbctl a ogni `mkinitcpio`. `bootmgfw.efi` di Windows è già firmato da Microsoft.
+
+Poi nel BIOS Secure Boot acceso, più IOMMU (AMD) o VT-d (Intel); in Windows Sicurezza dispositivi → Isolamento core → Integrità della memoria. Da Arch, `bootctl status` deve dire `Secure Boot: enabled (user)`. Se Arch non parte, spegnere il Secure Boot dal BIOS riporta tutto com'era.
+
+**6. Ordine di avvio.** Windows si mette primo a ogni grosso aggiornamento: `efibootmgr` mostra l'ordine, `sudo efibootmgr -o 0003,...` rimette `Linux Boot Manager` in testa.
+
+**Riavviare in Windows.** Nella Dashboard (SUPER+D) compare il pulsante Windows, tenendo premuto. Una voce one-shot (`systemctl reboot --boot-loader-entry=auto-windows`) non basta: systemd-boot non la salva in `LoaderEntryLastBooted`, quindi il primo riavvio di Windows Update tornerebbe in Arch. Il pulsante lancia invece `boot-windows-next` (`system/usr/local/bin/`), che scrive `auto-windows` come voce salvata, come se fosse stata scelta dal menu; poi `systemctl reboot --boot-loader-menu=1`, menu per un secondo. Windows resta il default finché nel menu non si sceglie Arch. Lo script gira come root senza password grazie a `system/etc/sudoers.d/boot-windows-next`, che lo permette solo senza argomenti; senza i due file il pulsante ripiega sulla voce one-shot. Si installano con `install.sh`, o a mano:
+
+```fish
+visudo -cf system/etc/sudoers.d/boot-windows-next
+sudo install -Dm755 system/usr/local/bin/boot-windows-next /usr/local/bin/boot-windows-next
+sudo install -Dm440 system/etc/sudoers.d/boot-windows-next /etc/sudoers.d/boot-windows-next
+``` Quickshell lo mostra solo se logind elenca la voce `auto-windows` (proprietà `BootLoaderEntries`, `services/Session.qml`).
+
+Windows non legge `/mnt/Giochi` (ext4): giochi condivisi vanno su `/mnt/HDD` (NTFS).
+
+Dopo un riavvio da Windows può capitare che le cuffie USB Logitech (046d:0aba, porta 1-9.3) restino bloccate: il kernel riprova per circa due minuti (`device descriptor read/64, error -110` in rosso) e poi le lascia perdere. Basta staccarle e riattaccarle. `snd_hda_intel ... no codecs found!` c'è a ogni avvio ed è innocuo: è l'audio integrato senza codec, l'uscita usata è la MSI USB Audio.
 
 ## 7. Servizi utente
 

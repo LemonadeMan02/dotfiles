@@ -92,10 +92,20 @@ step "File di sistema"
 # Copiati e non collegati: un file letto da root non deve puntare nella home (README, sezione 6)
 find system -type f | while read -r src; do
   dst="/${src#system/}"
-  if cmp -s "$src" "$dst"; then
+  case "$dst" in
+    /usr/local/bin/*) mode=755 ;;
+    /etc/sudoers.d/*) mode=440 ;;
+    *)                mode=644 ;;
+  esac
+  # Un sudoers rotto blocca sudo: si controlla prima di copiarlo
+  if [ "$mode" = 440 ] && ! visudo -cqf "$src"; then
+    echo "$src non valido, saltato" >&2
+    continue
+  fi
+  if cmp -s "$src" "$dst" && [ "$(stat -c %a "$dst")" = "$mode" ]; then
     echo "$dst invariato"
   else
-    sudo install -Dm644 "$src" "$dst"
+    sudo install -Dm"$mode" "$src" "$dst"
     echo "$dst copiato"
   fi
 done

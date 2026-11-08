@@ -120,6 +120,15 @@ ColumnLayout {
       onActivated: { Drawers.close(); Session.reboot() }
     }
 
+    // Riavvia direttamente in Windows (solo questa volta, poi il default torna Arch).
+    IconButton {
+      visible: Session.hasWindows
+      Layout.fillWidth: true
+      icon: Icons.windows
+      holdToConfirm: true
+      onActivated: { Drawers.close(); Session.rebootToWindows() }
+    }
+
     IconButton {
       Layout.fillWidth: true
       icon: Icons.shutdown

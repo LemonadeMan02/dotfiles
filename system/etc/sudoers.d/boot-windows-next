@@ -1,0 +1,3 @@
+# Pulsante Windows della Dashboard di Quickshell: scrive solo la voce salvata di systemd-boot.
+# Nessun argomento ammesso ("" finale); lo script è di root e non modificabile dall'utente.
+lemonademan ALL=(root) NOPASSWD: /usr/local/bin/boot-windows-next ""
