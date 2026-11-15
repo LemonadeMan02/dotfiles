@@ -12,13 +12,13 @@
     "inverseSurface":   "{{colors.inverse_surface.dark.hex}}",
     "inverseOnSurface": "{{colors.inverse_on_surface.dark.hex}}",
 
-    "mauve": "{{colors.primary.dark.hex}}",
-    "pink":  "{{colors.tertiary.dark.hex}}",
-    "red":   "{{colors.error.dark.hex}}",
+    "primary":  "{{colors.primary.dark.hex}}",
+    "tertiary": "{{colors.tertiary.dark.hex}}",
+    "red":      "{{colors.error.dark.hex}}",
 
-    "onPrimary":  "{{colors.on_primary.dark.hex}}",
-    "onTertiary": "{{colors.on_tertiary.dark.hex}}",
-    "onError":    "{{colors.on_error.dark.hex}}",
+    "primaryFg":  "{{colors.on_primary.dark.hex}}",
+    "tertiaryFg": "{{colors.on_tertiary.dark.hex}}",
+    "redFg":      "{{colors.on_error.dark.hex}}",
 
     "blue":   "{{colors.blue.dark.hex}}",
     "green":  "{{colors.green.dark.hex}}",
@@ -39,13 +39,13 @@
     "inverseSurface":   "{{colors.inverse_surface.light.hex}}",
     "inverseOnSurface": "{{colors.inverse_on_surface.light.hex}}",
 
-    "mauve": "{{colors.primary.light.hex}}",
-    "pink":  "{{colors.tertiary.light.hex}}",
-    "red":   "{{colors.error.light.hex}}",
+    "primary":  "{{colors.primary.light.hex}}",
+    "tertiary": "{{colors.tertiary.light.hex}}",
+    "red":      "{{colors.error.light.hex}}",
 
-    "onPrimary":  "{{colors.on_primary.light.hex}}",
-    "onTertiary": "{{colors.on_tertiary.light.hex}}",
-    "onError":    "{{colors.on_error.light.hex}}",
+    "primaryFg":  "{{colors.on_primary.light.hex}}",
+    "tertiaryFg": "{{colors.on_tertiary.light.hex}}",
+    "redFg":      "{{colors.on_error.light.hex}}",
 
     "blue":   "{{colors.blue.light.hex}}",
     "green":  "{{colors.green.light.hex}}",

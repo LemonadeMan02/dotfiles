@@ -13,6 +13,7 @@ Singleton {
   property alias appearance:    adapter.appearance
   property alias drawer:        adapter.drawer
   property alias notifications: adapter.notifications
+  property alias weather:       adapter.weather
 
   // Scrittura differita. Il drag dello slider chiama il setter a ogni frame:
   // il timer riparte, il disco viene toccato una volta sola a fine gesto.
@@ -111,6 +112,12 @@ Singleton {
       property JsonObject notifications: JsonObject {
         // Niente popup, solo cronologia; le critiche passano comunque.
         property bool dnd: false
+      }
+      property JsonObject weather: JsonObject {
+        // Coordinate passate a Open-Meteo: di default Roma. Nessun setter nella shell,
+        // si cambiano in config.json; Weather.qml rilegge e aggiorna da solo.
+        property real latitude: 41.9
+        property real longitude: 12.5
       }
     }
   }

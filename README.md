@@ -27,7 +27,7 @@ Non copre l'installazione di Arch: partizioni, bootloader, kernel, microcode e f
 
 ## 2. Clonare il repo
 
-Il repo va in `~/dotfiles`: Stow collega i file nella cartella superiore (`~`) e i symlink sono relativi a quel percorso.
+Il repo sta in `~/dotfiles`, ed è il percorso usato dai comandi di questo README. Non è un obbligo: `.stowrc` nella radice del repo dice a Stow di collegare in `~` (`--target=~`), quindi funziona da qualunque cartella. Senza, Stow collegherebbe nella cartella superiore a quella del repo.
 
 `git` serve prima della lista pacchetti, che sta nel repo:
 
@@ -45,7 +45,7 @@ git remote set-url origin git@github.com:LemonadeMan02/dotfiles.git
 
 ### Installazione rapida
 
-[`install.sh`](install.sh) fa in ordine i passi delle sezioni 3-7: abilita `[multilib]`, installa i pacchetti delle due liste e yay, collega i pacchetti Stow (mettendo da parte i `.bash_profile` e `.bashrc` di `/etc/skel`), copia i file di `system/`, toglie lo splash e rigenera la UKI, abilita i servizi di sistema e utente. Va lanciato come utente normale; pacman e yay chiedono conferma come sempre.
+[`install.sh`](install.sh) fa in ordine i passi delle sezioni 3-7: abilita `[multilib]`, installa i pacchetti delle due liste e yay, collega i pacchetti Stow (mettendo da parte i `.bash_profile` e `.bashrc` di `/etc/skel`), copia i file di `system/`, toglie lo splash e rigenera la UKI (solo se `hooks.conf` o il preset sono cambiati), abilita i servizi di sistema e utente. Va lanciato come utente normale; pacman e yay chiedono conferma come sempre.
 
 ```fish
 ./install.sh
@@ -141,7 +141,7 @@ Riferimenti: [Arch Wiki — NVIDIA](https://wiki.archlinux.org/title/NVIDIA), [w
 
 ## 5. Collegare con Stow
 
-Ogni cartella del repo è un pacchetto Stow: `stow <pacchetto>` crea in `~` i symlink verso i suoi file. I comandi vanno lanciati da `~/dotfiles`.
+Ogni cartella del repo è un pacchetto Stow: `stow <pacchetto>` crea in `~` i symlink verso i suoi file. I comandi vanno lanciati dalla radice del repo: è lì che Stow legge `.stowrc`.
 
 Prima crea `~/.config`: se manca, Stow collegherebbe l'intera cartella al primo pacchetto invece di crearla.
 
@@ -459,9 +459,15 @@ Da `monitors.ordered` dipendono anche i workspace: 5 per monitor, 1-5 sul primo 
 
 Niente da fare: `quickshell/.config/quickshell/services/Net.qml` usa l'interfaccia della route IPv4 di default (`/proc/net/route`).
 
-### Meteo — `quickshell/.config/quickshell/services/Weather.qml`
+### Meteo — `~/.local/state/quickshell/config.json`
 
-`latitude` e `longitude` (41.9, 12.5: Roma) sono le coordinate passate a Open-Meteo.
+Le coordinate passate a Open-Meteo stanno nella sezione `weather` di `config.json`, fuori dal repo. Senza quella sezione valgono i default di `services/Config.qml` (41.9, 12.5: Roma). Per cambiarle, a mano nel file:
+
+```json
+"weather": { "latitude": 45.46, "longitude": 9.19 }
+```
+
+Quickshell rilegge il file da solo e aggiorna il meteo.
 
 ### Tastiera — `hypr/.config/hypr/hyprland.lua`
 

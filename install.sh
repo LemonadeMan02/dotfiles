@@ -31,9 +31,7 @@ names() {
 }
 
 [ "$(id -u)" -ne 0 ] || die "lancialo come utente normale, non con sudo"
-# Stow collega nella cartella superiore: il repo deve stare in ~/dotfiles
-[ "$(pwd -P)" = "$(cd "$HOME/dotfiles" 2>/dev/null && pwd -P)" ] \
-  || die "il repo deve stare in ~/dotfiles (README, sezione 2)"
+# Il repo puo' stare ovunque: .stowrc dice a Stow di collegare in ~ (README, sezione 2)
 # autologin.conf contiene il nome utente (README, sezione 10)
 grep -q -- "--autologin $(id -un) " system/etc/systemd/system/getty@tty1.service.d/autologin.conf \
   || die "autologin.conf non nomina l'utente $(id -un): cambialo prima (README, sezione 10)"
@@ -93,6 +91,9 @@ stow -v $STOW
 stow -v --no-folding $STOW_NO_FOLDING
 
 step "File di sistema"
+# Da decidere prima della copia: dopo, hooks.conf risulterebbe sempre invariato
+rebuild_uki=0
+cmp -s system/etc/mkinitcpio.conf.d/hooks.conf /etc/mkinitcpio.conf.d/hooks.conf || rebuild_uki=1
 # Copiati e non collegati: un file letto da root non deve puntare nella home (README, sezione 6)
 find system -type f | while read -r src; do
   dst="/${src#system/}"
@@ -116,11 +117,19 @@ done
 sudo systemctl daemon-reload
 
 step "UKI"
-# Niente logo Arch all'avvio; la UKI si rigenera anche per hooks.conf appena copiato
-if [ -f /etc/mkinitcpio.d/linux.preset ]; then
-  sudo sed -i 's|^default_options=.*|default_options=""|' /etc/mkinitcpio.d/linux.preset
+# Niente logo Arch all'avvio
+preset=/etc/mkinitcpio.d/linux.preset
+if [ -f "$preset" ] && ! grep -qx 'default_options=""' "$preset"; then
+  sudo sed -i 's|^default_options=.*|default_options=""|' "$preset"
+  rebuild_uki=1
 fi
-sudo mkinitcpio -P
+# Solo se hooks.conf o il preset sono cambiati: a ogni rilancio sarebbe un minuto perso.
+# Un kernel appena installato ha gia' la sua, la genera l'hook di pacman.
+if [ "$rebuild_uki" = 1 ]; then
+  sudo mkinitcpio -P
+else
+  echo "invariata"
+fi
 
 step "Servizi di sistema"
 # shellcheck disable=SC2086 # una unit per parola

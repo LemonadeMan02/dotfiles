@@ -8,8 +8,14 @@ import QtQuick
 Singleton {
   id: root
 
-  readonly property real latitude: 41.9
-  readonly property real longitude: 12.5
+  // Da config.json (sezione weather); il ?? copre la config non ancora letta.
+  readonly property real latitude:  Config.weather?.latitude  ?? 41.9
+  readonly property real longitude: Config.weather?.longitude ?? 12.5
+
+  // Coordinate cambiate a shell avviata: dati nuovi subito. Prima della prima risposta
+  // no: all'avvio ci pensa gia' il Timer, e sarebbe una richiesta doppia.
+  onLatitudeChanged:  if (root.ready) root.refresh()
+  onLongitudeChanged: if (root.ready) root.refresh()
 
   // Giorni di previsione chiesti a Open-Meteo; le ore arrivano per tutti questi giorni.
   readonly property int forecastDays: 7

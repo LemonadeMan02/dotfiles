@@ -131,7 +131,7 @@ Scope {
 
           Chip {
             id: netChip
-            variant: "light"
+            variant: "inverse"
 
             NetworkWidget {
               fgNormal: netChip.foreground
@@ -142,7 +142,7 @@ Scope {
           // Solo con un dispositivo connesso: niente chip vuoto a cuffie spente.
           Chip {
             id: btChip
-            variant: "light"
+            variant: "inverse"
             visible: Bt.connected
 
             BluetoothWidget {

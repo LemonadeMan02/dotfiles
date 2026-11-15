@@ -101,7 +101,7 @@ Item {
 
       radius: Theme.radiusS
       antialiasing: true
-      color: card.current ? Theme.surfaceLight : Theme.surfaceSolid
+      color: card.current ? Theme.surfaceInverse : Theme.surfaceSolid
 
       ColumnLayout {
         anchors.centerIn: parent
@@ -110,7 +110,7 @@ Item {
         Text {
           Layout.alignment: Qt.AlignHCenter
           text: card.modelData.time
-          color: card.current ? Theme.onLight : Theme.foregroundDim
+          color: card.current ? Theme.onInverse : Theme.foregroundDim
           font.family: Theme.fontFamily
           font.pixelSize: Theme.fontXs
           font.weight: Theme.weightBold
@@ -119,7 +119,7 @@ Item {
         Text {
           Layout.alignment: Qt.AlignHCenter
           text: card.modelData.icon
-          color: card.current ? Theme.onLight : Theme.foreground
+          color: card.current ? Theme.onInverse : Theme.foreground
           font.family: Theme.nerdFontFamily
           font.pixelSize: Theme.iconM
         }
@@ -127,7 +127,7 @@ Item {
         Text {
           Layout.alignment: Qt.AlignHCenter
           text: Math.round(card.modelData.temp) + "°"
-          color: card.current ? Theme.onLight : Theme.foreground
+          color: card.current ? Theme.onInverse : Theme.foreground
           font.family: Theme.fontFamily
           font.pixelSize: Theme.fontS
           font.weight: Theme.weightBold

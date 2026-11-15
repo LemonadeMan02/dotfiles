@@ -22,7 +22,7 @@ Rectangle {
 
   implicitHeight: body.implicitHeight + Theme.spacingM * 2
   radius: Theme.radiusS
-  color: root.ongoing ? Theme.surfaceLight : Theme.surfaceSolid
+  color: root.ongoing ? Theme.surfaceInverse : Theme.surfaceSolid
   opacity: root.past ? 0.5 : 1
 
   // x/width espliciti: chi istanzia puo' essere un delegate, non un layout.
@@ -38,7 +38,7 @@ Rectangle {
       text: root.ongoing ? "Now · until " + root.event.end
           : root.event.allDay ? "All day"
           : root.event.start + " – " + root.event.end
-      color: root.ongoing ? Theme.onLight : Theme.accent
+      color: root.ongoing ? Theme.onInverse : Theme.accent
       font.family: Theme.fontFamily
       font.pixelSize: Theme.fontM
       font.weight: Theme.weightBold
@@ -49,7 +49,7 @@ Rectangle {
       Layout.fillWidth: true
       text: root.event.title
       wrapMode: Text.Wrap
-      color: root.ongoing ? Theme.onLight : Theme.foreground
+      color: root.ongoing ? Theme.onInverse : Theme.foreground
       font.family: Theme.fontFamily
       font.pixelSize: Theme.fontL
       font.weight: Theme.weightBold

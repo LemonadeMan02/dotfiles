@@ -6,7 +6,7 @@ import "../../services"
 Pill {
   id: root
 
-  // "solid" | "light" | "accent": ogni variante porta la sua coppia sfondo + testo.
+  // "solid" | "inverse" | "accent": ogni variante porta la sua coppia sfondo + testo.
   property string variant: "solid"
 
   radius:   Theme.radiusS
@@ -18,19 +18,19 @@ Pill {
   fixedHeight: Theme.chipHeight
 
   bgNormal: variant === "accent" ? Theme.surfaceAccent
-          : variant === "light"  ? Theme.surfaceLight
+          : variant === "inverse"  ? Theme.surfaceInverse
           : Theme.surfaceSolid
 
   bgHover:  variant === "accent" ? Theme.surfaceAccentHover
-          : variant === "light"  ? Theme.surfaceLightHover
+          : variant === "inverse"  ? Theme.surfaceInverseHover
           : Theme.surfaceHover
 
-  // Prima accent usava onLight: coppia sbagliata, invisibile solo con Catppuccin.
+  // Prima accent usava onInverse: coppia sbagliata, invisibile solo con Catppuccin.
   foreground:    variant === "accent" ? Theme.onSurfaceAccent
-               : variant === "light"  ? Theme.onLight
+               : variant === "inverse"  ? Theme.onInverse
                : Theme.foreground
 
   foregroundDim: variant === "accent" ? Theme.onSurfaceAccentDim
-               : variant === "light"  ? Theme.onLightDim
+               : variant === "inverse"  ? Theme.onInverseDim
                : Theme.foregroundDim
 }

@@ -14,6 +14,10 @@ Singleton {
 
   // ── 1. Primitive: le due palette Catppuccin, crude ──────────────────
   // Stessi nomi in entrambe: il livello semantico resta cieco alla variante.
+  // primary e tertiary hanno il nome del ruolo e non della tinta: sono le chiavi che matugen
+  // riempie con colori suoi (templates/quickshell.json), non sempre viola o rosa.
+  // Il testo sopra un colore e' <nome>Fg e non on<Nome> come in Material: nello stesso
+  // oggetto QML rifiuta "onPrimary" accanto a "primary", lo legge come handler di segnale.
   readonly property QtObject mocha: QtObject {
     readonly property color crust:    "#11111b"
     readonly property color mantle:   "#181825"
@@ -24,8 +28,8 @@ Singleton {
     readonly property color subtext0: "#a6adc8"
     readonly property color text:     "#cdd6f4"
     readonly property color blue:     "#89b4fa"
-    readonly property color mauve:    "#cba6f7"
-    readonly property color pink:     "#f5c2e7"
+    readonly property color primary:  "#cba6f7" // mauve
+    readonly property color tertiary: "#f5c2e7" // pink
     readonly property color green:    "#a6e3a1"
     readonly property color yellow:   "#f9e2af"
     readonly property color peach:    "#fab387"
@@ -33,9 +37,9 @@ Singleton {
     // Non definiti da Catppuccin: valori scelti per contrasto.
     readonly property color inverseSurface:   "#cdd6f4"
     readonly property color inverseOnSurface: "#11111b"
-    readonly property color onPrimary:        "#11111b" // 9.2:1 su mauve
-    readonly property color onTertiary:       "#11111b" // testo su pink
-    readonly property color onError:          "#11111b" // testo su red
+    readonly property color primaryFg:        "#11111b" // 9.2:1 su mauve
+    readonly property color tertiaryFg:       "#11111b" // testo su pink
+    readonly property color redFg:            "#11111b" // testo su red
   }
 
   readonly property QtObject latte: QtObject {
@@ -48,17 +52,17 @@ Singleton {
     readonly property color subtext0: "#6c6f85"
     readonly property color text:     "#4c4f69"
     readonly property color blue:     "#1e66f5"
-    readonly property color mauve:    "#8839ef"
-    readonly property color pink:     "#ea76cb"
+    readonly property color primary:  "#8839ef" // mauve
+    readonly property color tertiary: "#ea76cb" // pink
     readonly property color green:    "#40a02b"
     readonly property color yellow:   "#df8e1d"
     readonly property color peach:    "#fe640b"
     readonly property color red:      "#d20f39"
     readonly property color inverseSurface:   "#4c4f69"
     readonly property color inverseOnSurface: "#dce0e8"
-    readonly property color onPrimary:        "#eff1f5" // 4.7:1 su mauve
-    readonly property color onTertiary:       "#11111b" // fuori palette: nessun Latte supera 4.5:1 su pink
-    readonly property color onError:          "#eff1f5" // 4.7:1 su red
+    readonly property color primaryFg:        "#eff1f5" // 4.7:1 su mauve
+    readonly property color tertiaryFg:       "#11111b" // fuori palette: nessun Latte supera 4.5:1 su pink
+    readonly property color redFg:            "#eff1f5" // 4.7:1 su red
   }
 
   // Il ?? evita che un adapter non ancora caricato diventi "tema chiaro".
@@ -90,8 +94,8 @@ Singleton {
     readonly property color subtext0: root.pick("subtext0")
     readonly property color text:     root.pick("text")
     readonly property color blue:     root.pick("blue")
-    readonly property color mauve:    root.pick("mauve")
-    readonly property color pink:     root.pick("pink")
+    readonly property color primary:  root.pick("primary")
+    readonly property color tertiary: root.pick("tertiary")
     readonly property color green:    root.pick("green")
     readonly property color yellow:   root.pick("yellow")
     readonly property color peach:    root.pick("peach")
@@ -99,9 +103,9 @@ Singleton {
 
     readonly property color inverseSurface:   root.pick("inverseSurface")
     readonly property color inverseOnSurface: root.pick("inverseOnSurface")
-    readonly property color onPrimary:        root.pick("onPrimary")
-    readonly property color onTertiary:       root.pick("onTertiary")
-    readonly property color onError:          root.pick("onError")
+    readonly property color primaryFg:        root.pick("primaryFg")
+    readonly property color tertiaryFg:       root.pick("tertiaryFg")
+    readonly property color redFg:            root.pick("redFg")
   }
 
   // ── 2. Semantica ────────────────────────────────────────────────────
@@ -128,21 +132,21 @@ Singleton {
   readonly property color muted:         c.overlay0
 
   // Ogni superficie colorata ha il suo "on": la coppia la garantisce il generatore.
-  readonly property color accent:        c.mauve
-  readonly property color onAccent:      c.onPrimary
+  readonly property color accent:        c.primary
+  readonly property color onAccent:      c.primaryFg
   readonly property color urgent:        c.red
-  readonly property color onUrgent:      c.onError
+  readonly property color onUrgent:      c.redFg
 
-  // Contenitori invertiti rispetto allo sfondo. Il nome "Light" e' storico.
-  readonly property color surfaceLight:       c.inverseSurface
-  readonly property color surfaceLightHover:  withAlpha(c.inverseSurface, 0.85)
-  readonly property color onLight:            c.inverseOnSurface
-  readonly property color onLightDim:         withAlpha(c.inverseOnSurface, 0.55)
+  // Contenitori invertiti rispetto allo sfondo: chiari col tema scuro, scuri col chiaro.
+  readonly property color surfaceInverse:       c.inverseSurface
+  readonly property color surfaceInverseHover:  withAlpha(c.inverseSurface, 0.85)
+  readonly property color onInverse:            c.inverseOnSurface
+  readonly property color onInverseDim:         withAlpha(c.inverseOnSurface, 0.55)
 
-  readonly property color surfaceAccent:       c.pink
-  readonly property color surfaceAccentHover:  withAlpha(c.pink, 0.85)
-  readonly property color onSurfaceAccent:     c.onTertiary
-  readonly property color onSurfaceAccentDim:  withAlpha(c.onTertiary, 0.55)
+  readonly property color surfaceAccent:       c.tertiary
+  readonly property color surfaceAccentHover:  withAlpha(c.tertiary, 0.85)
+  readonly property color onSurfaceAccent:     c.tertiaryFg
+  readonly property color onSurfaceAccentDim:  withAlpha(c.tertiaryFg, 0.55)
 
   // ── 3. Scale ────────────────────────────────────────────────────────
   readonly property int spacingXs: 2
