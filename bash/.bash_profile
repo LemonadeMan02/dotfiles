@@ -2,6 +2,7 @@
 # ~/.bash_profile
 #
 
+# shellcheck source=/dev/null
 [[ -f ~/.bashrc ]] && . ~/.bashrc
 
 # Autologin su tty1 (getty): avvia la sessione Hyprland gestita da uwsm.

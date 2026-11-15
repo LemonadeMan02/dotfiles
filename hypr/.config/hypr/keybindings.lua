@@ -14,7 +14,8 @@ local browser     = "firefox"
 -- Uscita ordinata: uwsm ferma i servizi della sessione e Hyprland per ultimo; niente dispatcher exit
 local exitCmd = "uwsm stop"
 
--- Script personali (pacchetto Stow "scripts"): percorso esplicito, il PATH di Hyprland non lo garantisce
+-- Script personali (pacchetto Stow "scripts"): percorso esplicito di proposito. Il PATH lo mette
+-- uwsm/env, ma vale dal login successivo e un keybind non deve dipendere da quello.
 local scripts = os.getenv("HOME") .. "/.local/bin/"
 
 -- Tasto Windows come modificatore principale

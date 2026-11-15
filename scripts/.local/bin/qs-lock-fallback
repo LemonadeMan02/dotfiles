@@ -1,0 +1,24 @@
+#!/bin/sh
+# Rete di sicurezza del lock: lo lancia qs-lock-fallback.service quando qs-lock.service
+# si arrende (OnFailure=), per esempio se un aggiornamento di Quickshell rompe lock.qml.
+# Con l'autologin il lock e' l'unica password: senza questo, il desktop resterebbe aperto.
+set -u
+
+# hyprlock, se installato: copre lo schermo e si riaggancia anche a una sessione gia'
+# bloccata col locker morto (allow_session_lock_restore in hyprland.lua).
+# Non sblocca gnome-keyring e non crea il file segnale di after-unlock: e' un ripiego.
+if command -v hyprlock >/dev/null; then
+  hyprlock && exit 0
+  echo "qs-lock-fallback: hyprlock e' uscito con errore" >&2
+fi
+
+# Sessione gia' bloccata: Hyprland la tiene coperta anche senza locker, chiuderla
+# butterebbe via il lavoro aperto. Si recupera da un altro TTY (README, sezione 6).
+if [ "$(hyprctl locked 2>/dev/null)" = "true" ]; then
+  echo "qs-lock-fallback: sessione bloccata senza locker, la lascio cosi'" >&2
+  exit 1
+fi
+
+# Sessione aperta e nessun lock disponibile: meglio chiuderla che lasciarla senza password.
+echo "qs-lock-fallback: nessun lock disponibile, chiudo la sessione" >&2
+exec uwsm stop

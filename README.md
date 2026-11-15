@@ -14,7 +14,7 @@ Da un'Arch Linux appena installata allo stato attuale:
 - rete con **systemd-networkd** e **systemd-resolved** (niente NetworkManager);
 - audio con **PipeWire**, più Bluetooth e stampa.
 
-Pacchetti Stow nel repo: `autostart bash dolphin fish hypr kitty matugen quickshell scripts starship systemd uwsm`. `system/` non è un pacchetto Stow: i suoi file si copiano in `/etc` (sezione 6).
+Pacchetti Stow nel repo: `autostart bash dolphin fish hypr khal kitty matugen quickshell scripts starship systemd uwsm vdirsyncer`. `system/` non è un pacchetto Stow: i suoi file si copiano in `/etc` (sezione 6).
 
 Non copre l'installazione di Arch: partizioni, bootloader, kernel, microcode e firmware si scelgono durante l'installazione e dipendono dalla macchina.
 
@@ -236,6 +236,8 @@ Se la sessione non parte: Ctrl+Alt+F3, login, e `uwsm start hyprland.desktop`. L
 
 Se il lock smette di rispondere: da un altro TTY, `systemctl --user restart qs-lock.service` riaggancia un lock nuovo alla sessione, che resta bloccata nel frattempo (serve `allow_session_lock_restore` in `hyprland.lua`, già attivo).
 
+Se il lock non parte proprio (per esempio un aggiornamento di Quickshell rompe `lock.qml`): dopo 5 avvii falliti systemd si arrende e `OnFailure=` lancia `qs-lock-fallback.service` (script `qs-lock-fallback`, pacchetto `scripts`). Il ripiego è `hyprlock`; se manca o fallisce anche lui, una sessione ancora aperta viene chiusa con `uwsm stop`, perché con l'autologin il lock è l'unica password. Una sessione già bloccata resta bloccata. Con `hyprlock` il portachiavi non si sblocca e le app di `after-unlock` non partono: è un ripiego per non restare col desktop aperto, il lock va poi riparato (`journalctl --user -b -u qs-lock`).
+
 ### Avvio
 
 Dal menu di systemd-boot si vedono le righe del kernel e di systemd (`[  OK  ] Started ...`), poi il lock. systemd-boot avvia una UKI (`/boot/EFI/Linux/arch-linux.efi`): kernel, initramfs e riga di comando stanno in un unico file generato da mkinitcpio, che systemd-boot trova da solo senza file in `/boot/loader/entries/`; la riga di comando è `/etc/kernel/cmdline` più gli eventuali file in `/etc/cmdline.d/`.
@@ -314,9 +316,11 @@ Poi nel BIOS Secure Boot acceso, più IOMMU (AMD) o VT-d (Intel); in Windows Sic
 visudo -cf system/etc/sudoers.d/boot-windows-next
 sudo install -Dm755 system/usr/local/bin/boot-windows-next /usr/local/bin/boot-windows-next
 sudo install -Dm440 system/etc/sudoers.d/boot-windows-next /etc/sudoers.d/boot-windows-next
-``` Quickshell lo mostra solo se logind elenca la voce `auto-windows` (proprietà `BootLoaderEntries`, `services/Session.qml`).
+```
 
-I due dischi dati sono ext4, una partizione ciascuno, con l'etichetta del device: `/mnt/WD_BLACK` (SSD NVMe WD_BLACK SN850X da 2 TB, giochi) e `/mnt/Seagate` (HDD Seagate ST2000DM008 da 2 TB). Sono in `/etc/fstab` (non versionato) per UUID, con `nofail`. Windows non li legge: non ci sono dischi condivisi tra i due sistemi.
+Quickshell lo mostra solo se logind elenca la voce `auto-windows` (proprietà `BootLoaderEntries`, `services/Session.qml`).
+
+I due dischi dati sono ext4, una partizione ciascuno, con l'etichetta del device: `/mnt/WD` (SSD NVMe WD_BLACK SN850X da 2 TB, giochi) e `/mnt/SEAGATE` (HDD Seagate ST2000DM008 da 2 TB). Il btrfs di sistema sulla SSD principale ha l'etichetta `SD`. Sono in `/etc/fstab` (non versionato) per UUID, con `nofail`. Windows non li legge: non ci sono dischi condivisi tra i due sistemi.
 
 Dopo un riavvio da Windows può capitare che le cuffie USB Logitech (046d:0aba, porta 1-9.3) restino bloccate: il kernel riprova per circa due minuti (`device descriptor read/64, error -110` in rosso) e poi le lascia perdere. Basta staccarle e riattaccarle. `snd_hda_intel ... no codecs found!` c'è a ogni avvio ed è innocuo: è l'audio integrato senza codec, l'uscita usata è la MSI USB Audio.
 
@@ -329,6 +333,7 @@ Partono con la sessione grafica: uwsm avvia `graphical-session.target` e questi 
 | `quickshell.service` | repo (`systemd/`) | barra, launcher, notifiche, dashboard, calendario, meteo |
 | `awww.service` | repo (`systemd/`) | demone dello sfondo |
 | `qs-lock.service` | repo (`systemd/`) | lock screen: parte con la sessione (fa da schermata di login) e a ogni blocco, termina allo sblocco; barra e sfondo aspettano che lo schermo sia coperto (`Before=`) |
+| `qs-lock-fallback.service` | repo (`systemd/`) | lock di riserva: non si abilita, parte da `OnFailure=` di `qs-lock.service` (sezione 6) |
 | `hypridle.service` | pacchetto `hypridle` | da inattivo: blocco con `qs-lock` a 5 min, monitor spenti a 5 min e mezzo (`hypridle.conf`) |
 | `hyprpolkitagent.service` | pacchetto `hyprpolkitagent` | finestra per le richieste di password polkit |
 
@@ -465,6 +470,8 @@ Niente da fare: `quickshell/.config/quickshell/services/Net.qml` usa l'interfacc
 ### Utente dell'autologin — `system/etc/systemd/system/getty@tty1.service.d/autologin.conf`
 
 `--autologin lemonademan`: va il tuo utente, prima dell'`install` della sezione 6.
+
+Lo stesso nome apre la riga di `system/etc/sudoers.d/boot-windows-next` (pulsante Windows, sezione 6): va cambiato anche lì. `install.sh` si ferma se uno dei due file non nomina l'utente che lo lancia.
 
 ## 11. Pacchetti sostituiti
 

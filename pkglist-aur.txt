@@ -6,3 +6,8 @@
 
 # ── Helper AUR ──
 yay
+
+# ── App personali ──
+claude-desktop
+heroic-games-launcher-bin
+ventoy-bin

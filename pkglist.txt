@@ -19,6 +19,7 @@ uwsm
 xdg-desktop-portal-hyprland
 hypridle
 hyprpolkitagent
+hyprlock                # lock di riserva se qs-lock non parte, scripts/.local/bin/qs-lock-fallback
 
 # ── Shell desktop e colori ──
 quickshell
@@ -101,8 +102,13 @@ imv
 htop
 vim
 nano
+godot-mono
+github-cli              # gh
+rsync
+ntfs-3g                 # partizioni e chiavette NTFS
 
 # ── Diagnostica ──
 libva-utils             # vainfo
 wev
 smartmontools
+shellcheck              # install.sh, check-packages.sh e scripts/ hanno gia' le sue direttive

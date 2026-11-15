@@ -37,6 +37,9 @@ names() {
 # autologin.conf contiene il nome utente (README, sezione 10)
 grep -q -- "--autologin $(id -un) " system/etc/systemd/system/getty@tty1.service.d/autologin.conf \
   || die "autologin.conf non nomina l'utente $(id -un): cambialo prima (README, sezione 10)"
+# Anche il sudoers di boot-windows-next: con un altro nome il pulsante Windows chiederebbe la password
+grep -q "^$(id -un) " system/etc/sudoers.d/boot-windows-next \
+  || die "sudoers.d/boot-windows-next non nomina l'utente $(id -un): cambialo prima (README, sezione 10)"
 
 sudo -v
 
@@ -75,6 +78,7 @@ mkdir -p "$HOME/.config"
 for f in .bash_profile .bashrc; do
   if [ -f "$HOME/$f" ] && [ ! -L "$HOME/$f" ]; then
     mv "$HOME/$f" "$HOME/$f.bak"
+    # shellcheck disable=SC2088 # la tilde e' testo del messaggio, non un percorso
     echo "~/$f spostato in ~/$f.bak"
   fi
 done

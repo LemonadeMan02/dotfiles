@@ -120,7 +120,8 @@ ColumnLayout {
       onActivated: { Drawers.close(); Session.reboot() }
     }
 
-    // Riavvia direttamente in Windows (solo questa volta, poi il default torna Arch).
+    // Riavvia in Windows, che resta la voce salvata finche' dal menu non si sceglie Arch
+    // (boot-windows-next); senza quello script vale per un solo avvio. Vedi Session.qml.
     IconButton {
       visible: Session.hasWindows
       Layout.fillWidth: true

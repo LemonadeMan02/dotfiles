@@ -9,6 +9,8 @@ After=graphical-session.target
 Requisite=graphical-session.target
 # Barra e sfondo partono solo dopo il lock: al boot nessun lampo di desktop
 Before=quickshell.service awww.service
+# Se dopo i tentativi di riavvio il lock non parte, il desktop non deve restare aperto
+OnFailure=qs-lock-fallback.service
 
 [Service]
 # Il file segnale lo crea lock.qml quando Hyprland conferma il blocco
@@ -19,6 +21,9 @@ ExecStartPost=-/usr/bin/timeout 5 /bin/sh -c 'until [ -e %t/qs-lock.ready ]; do 
 ExecStopPost=/usr/bin/rm -f %t/qs-lock.ready
 Restart=on-failure
 RestartSec=0
+# direct: tra un tentativo e l'altro la unit non passa da "failed", quindi OnFailure=
+# scatta solo quando systemd si arrende (5 avvii falliti in 10 s), non a ogni crash
+RestartMode=direct
 
 [Install]
 WantedBy=graphical-session.target

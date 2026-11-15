@@ -5,8 +5,10 @@
 set -eu
 
 # Sistema base: si installa con Arch, non sta nelle liste (README, sezione 1).
-# Esclusi dalla sezione b); da aggiornare se cambi kernel o bootloader.
-IGNORE="base efibootmgr grub intel-ucode linux linux-firmware mkinitcpio os-prober sof-firmware sudo zram-generator"
+# Esclusi dalla sezione b); da aggiornare se cambi kernel, filesystem o rete.
+# Il bootloader e' systemd-boot, che arriva con systemd: btrfs-progs e' per il root btrfs,
+# wpa_supplicant per il Wi-Fi con systemd-networkd (la rete e' un prerequisito).
+IGNORE="base btrfs-progs efibootmgr intel-ucode linux linux-firmware mkinitcpio sof-firmware sudo wpa_supplicant zram-generator"
 
 # Dalla radice del repo, qualunque sia la cartella di partenza
 cd "$(dirname "$0")"

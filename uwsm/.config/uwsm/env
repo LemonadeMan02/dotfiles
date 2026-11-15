@@ -1,6 +1,14 @@
 # Esportate a tutta la sessione, servizi systemd compresi
 export XCURSOR_SIZE=24
 
+# Script personali (pacchetto Stow "scripts") nel PATH di Hyprland, dei servizi e delle app:
+# qui e non solo in .bashrc, che vale per le sole shell interattive.
+# Il case evita il doppione quando .bashrc l'ha gia' aggiunto (login su tty1).
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+
 # Nvidia: see wiki.hypr.land/Nvidia e il README di nvidia-vaapi-driver
 # Decodifica video in hardware (VA-API) tramite libva-nvidia-driver
 export LIBVA_DRIVER_NAME=nvidia

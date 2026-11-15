@@ -1,0 +1,9 @@
+# Lock di riserva: parte solo da OnFailure= di qs-lock.service, non si abilita.
+# La logica sta in scripts/.local/bin/qs-lock-fallback.
+[Unit]
+Description=Fallback lock screen (qs-lock failed)
+Requisite=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/qs-lock-fallback
