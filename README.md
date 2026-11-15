@@ -285,7 +285,7 @@ powercfg /h off
 reg add "HKLM\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f
 ```
 
-Il primo spegne l'avvio rapido, che lascia l'NTFS ibernato e impedisce a ntfs3 di montare `/mnt/HDD`. Il secondo fa leggere l'orologio in UTC come Arch. Poi va spenta la crittografia del dispositivo (Impostazioni → Privacy e sicurezza): accendere il Secure Boot cambia le misure del TPM e BitLocker chiederebbe la chiave di ripristino.
+Il primo spegne l'avvio rapido, che lascia l'NTFS ibernato e impedisce a Linux di montare in scrittura le partizioni di Windows. Il secondo fa leggere l'orologio in UTC come Arch. Poi va spenta la crittografia del dispositivo (Impostazioni → Privacy e sicurezza): accendere il Secure Boot cambia le misure del TPM e BitLocker chiederebbe la chiave di ripristino.
 
 **5. Secure Boot con chiavi proprie** (https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#sbctl). Nel BIOS: Secure Boot → Key Management → cancellare le chiavi (Setup Mode), Secure Boot ancora spento. Poi:
 
@@ -316,7 +316,7 @@ sudo install -Dm755 system/usr/local/bin/boot-windows-next /usr/local/bin/boot-w
 sudo install -Dm440 system/etc/sudoers.d/boot-windows-next /etc/sudoers.d/boot-windows-next
 ``` Quickshell lo mostra solo se logind elenca la voce `auto-windows` (proprietà `BootLoaderEntries`, `services/Session.qml`).
 
-Windows non legge `/mnt/Giochi` (ext4): giochi condivisi vanno su `/mnt/HDD` (NTFS).
+I due dischi dati sono ext4, una partizione ciascuno, con l'etichetta del device: `/mnt/WD_BLACK` (SSD NVMe WD_BLACK SN850X da 2 TB, giochi) e `/mnt/Seagate` (HDD Seagate ST2000DM008 da 2 TB). Sono in `/etc/fstab` (non versionato) per UUID, con `nofail`. Windows non li legge: non ci sono dischi condivisi tra i due sistemi.
 
 Dopo un riavvio da Windows può capitare che le cuffie USB Logitech (046d:0aba, porta 1-9.3) restino bloccate: il kernel riprova per circa due minuti (`device descriptor read/64, error -110` in rosso) e poi le lascia perdere. Basta staccarle e riattaccarle. `snd_hda_intel ... no codecs found!` c'è a ogni avvio ed è innocuo: è l'audio integrato senza codec, l'uscita usata è la MSI USB Audio.
 
