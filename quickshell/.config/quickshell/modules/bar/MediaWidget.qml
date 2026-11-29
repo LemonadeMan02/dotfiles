@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
+import Quickshell.Widgets
 import "../../services"
 
 RowLayout {
@@ -20,17 +21,34 @@ RowLayout {
     return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s)
   }
 
-  // Copertina album
-  Image {
-    id: albumArt
-    source: root.player ? root.player.trackArtUrl : ""
-    Layout.preferredWidth: 24
-    Layout.preferredHeight: 24
-    fillMode: Image.PreserveAspectCrop
+  // 0..1 per la linea di avanzamento sul fondo della pill (Bar.qml); 0 se la durata non e' nota.
+  // Il Timer in Media tiene vivo position.
+  readonly property real progress: (root.player && root.player.length > 0)
+      ? Math.max(0, Math.min(1, root.player.position / root.player.length))
+      : 0
+
+  readonly property string artist: root.player ? (root.player.trackArtist ?? "") : ""
+
+  // Copertina alta quanto i chip della barra, con gli stessi angoli: il ritaglio li arrotonda.
+  ClippingRectangle {
+    Layout.preferredWidth:  Theme.chipHeight
+    Layout.preferredHeight: Theme.chipHeight
+    radius: Theme.radiusS
+    color: Theme.surfaceSolid
     visible: root.player && root.player.trackArtUrl !== ""
+
+    Image {
+      anchors.fill: parent
+      source: root.player ? root.player.trackArtUrl : ""
+      fillMode: Image.PreserveAspectCrop
+      // Il doppio della misura a schermo: nitida anche a scala 1.25, senza decodificare l'originale.
+      sourceSize.width:  Theme.chipHeight * 2
+      sourceSize.height: Theme.chipHeight * 2
+      asynchronous: true
+    }
   }
 
-  // Titolo + timer, impilati verticalmente
+  // Titolo + artista, impilati verticalmente
   ColumnLayout {
     spacing: 0
 
@@ -44,13 +62,17 @@ RowLayout {
       Layout.maximumWidth: 160
     }
 
-    // Binding diretto su position: il Timer in Media lo tiene vivo.
+    // L'artista dice piu' del tempo, che ora e' la linea sul fondo della pill.
+    // Senza artista (video, radio) resta il tempo, come prima.
     Text {
-      text: root.player ? root.fmt(root.player.position) + " / " + root.fmt(root.player.length) : ""
+      text: root.artist !== "" ? root.artist
+          : root.player ? root.fmt(root.player.position) + " / " + root.fmt(root.player.length) : ""
       color: Theme.foregroundDim
       font.family: Theme.fontFamily
       font.pixelSize: Theme.fontXs
       font.weight: Theme.weightNormal
+      elide: Text.ElideRight
+      Layout.maximumWidth: 160
     }
   }
 

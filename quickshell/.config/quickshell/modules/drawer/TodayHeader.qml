@@ -37,7 +37,7 @@ RowLayout {
     spacing: 0
 
     Text {
-      text: clock.date.toLocaleDateString(Qt.locale(), "dddd")
+      text: clock.date.toLocaleDateString(Time.locale, "dddd")
       color: Theme.foreground
       font.family: Theme.fontFamily
       font.pixelSize: Theme.fontXl
@@ -46,7 +46,7 @@ RowLayout {
     }
 
     Text {
-      text: clock.date.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+      text: clock.date.toLocaleDateString(Time.locale, "MMMM yyyy")
       color: Theme.foregroundDim
       font.family: Theme.fontFamily
       font.pixelSize: Theme.fontM

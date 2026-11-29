@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
+import Quickshell.Io
 import "../../services"
 
 
@@ -13,8 +14,9 @@ ColumnLayout {
   // focus Wayland: prima di quel momento un forceActiveFocus() si perde.
   function focusStrip() { strip.forceActiveFocus() }
 
-  // Altezza comune; la carta aperta e' 16:9, le altre sono strisce.
-  readonly property int cardH: 600
+  // Altezza comune; la carta aperta e' 16:9, le altre sono strisce. Un terzo abbondante
+  // dello schermo su cui si apre: 600 fissi andavano bene sul 4K ed erano meta' dell'LG.
+  readonly property int cardH: Math.round((Drawers.screen?.height ?? 1440) * 0.35)
   readonly property int wideW: Math.round(root.cardH * 16 / 9)
   readonly property int narrowW: Math.round(root.cardH * 0.55)
 
@@ -89,6 +91,59 @@ ColumnLayout {
         root.synced = true
       }
     }
+  }
+
+  // ── Anteprima della palette ─────────────────────────────────────────
+  // Colori che matugen genererebbe dalla carta al centro, prima di applicarla.
+  // --dry-run: non tocca lo sfondo e non scrive nessun template.
+  readonly property string centerPath: root.n > 0 ? Wallpapers.pathAt(root.currentIndex) : ""
+  readonly property string centerName: root.centerPath.slice(root.centerPath.lastIndexOf("/") + 1)
+
+  // Ruoli mostrati, nell'ordine: bastano a capire il carattere della palette.
+  readonly property var swatchRoles: ["primary", "secondary", "tertiary", "surface_container_high", "on_surface"]
+  property var swatches: []
+  // Immagine a cui appartengono i colori mostrati: quelli vecchi non restano sotto una carta nuova.
+  property string swatchesFor: ""
+
+  // Scorrendo veloce non parte un matugen per carta: solo dove ci si ferma.
+  onCenterPathChanged: previewDelay.restart()
+
+  Timer {
+    id: previewDelay
+    interval: 250
+    onTriggered: root.preview()
+  }
+
+  // Un giro alla volta: se la carta cambia mentre matugen lavora, si rilancia alla fine.
+  function preview() {
+    if (root.centerPath === "" || root.centerPath === root.swatchesFor) return
+    if (previewProc.running) return
+    previewProc.path = root.centerPath
+    previewProc.command = ["matugen", "image", root.centerPath, "-m", Wallpapers.mode,
+                           "--dry-run", "--json", "hex"]
+    previewProc.running = true
+  }
+
+  Process {
+    id: previewProc
+    property string path: ""
+
+    stdout: StdioCollector {
+      onStreamFinished: {
+        try {
+          const colors = JSON.parse(text).colors
+          root.swatches = root.swatchRoles.map(r => colors[r][Wallpapers.mode].color)
+          root.swatchesFor = previewProc.path
+        } catch (e) {
+          // Versione di matugen con un JSON diverso: niente anteprima, il resto funziona.
+          console.warn("WallpaperPicker: anteprima dei colori non leggibile:", e)
+          root.swatches = []
+          root.swatchesFor = previewProc.path
+        }
+      }
+    }
+
+    onExited: if (root.centerPath !== previewProc.path) root.preview()
   }
 
   function apply() {
@@ -271,6 +326,30 @@ ColumnLayout {
             PathLine { x: frame.edgeL + root.slant; y: 0 }
           }
 
+          // Sfondo in uso: un'etichetta in alto, piu' leggibile del solo bordo chiaro.
+          // Segue il lato obliquo: in alto la carta comincia slant pixel piu' a destra.
+          Rectangle {
+            visible: cell.applied
+            x: frame.edgeL + root.slant + Theme.spacingM
+            y: Theme.spacingM
+            width:  appliedLabel.implicitWidth + Theme.spacingM * 2
+            height: appliedLabel.implicitHeight + Theme.spacingS * 2
+            radius: Theme.radiusS
+            antialiasing: true
+            color: Theme.surfaceInverse
+
+            Text {
+              id: appliedLabel
+              anchors.centerIn: parent
+              text: "Current"
+              color: Theme.onInverse
+              font.family: Theme.fontFamily
+              font.pixelSize: Theme.fontXs
+              font.weight: Theme.weightBold
+              font.capitalization: Font.AllUppercase
+            }
+          }
+
           HoverHandler {
             id: cardHover
             cursorShape: Qt.PointingHandCursor
@@ -281,6 +360,74 @@ ColumnLayout {
             onTapped: {
               root.target = cell.index
               root.apply()
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Sotto la striscia: nome, posizione e colori della carta al centro. Il cassetto non ha
+  // fondo, quindi la riga porta la sua superficie, come una pill della barra.
+  Rectangle {
+    visible: root.n > 0
+    Layout.alignment: Qt.AlignHCenter
+    implicitWidth:  info.implicitWidth + Theme.spacingL * 2
+    implicitHeight: Theme.barHeight
+    radius: Theme.radiusM
+    antialiasing: true
+    // Piena e non traslucida: sotto non c'e' il fondo di un cassetto, e sul desktop
+    // nudo il nome del file deve restare leggibile.
+    color: Theme.surfaceSolid
+
+    RowLayout {
+      id: info
+      anchors.centerIn: parent
+      spacing: Theme.spacingL
+
+      Text {
+        text: root.centerName
+        color: Theme.foreground
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.fontM
+        font.weight: Theme.weightBold
+        elide: Text.ElideMiddle
+        Layout.maximumWidth: 320
+      }
+
+      Text {
+        text: (root.currentIndex + 1) + " / " + root.n
+        color: Theme.foregroundDim
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.fontS
+        font.weight: Theme.weightNormal
+      }
+
+      // Quadrati smussati come i chip: mai cerchi. Spenti finche' i colori non sono di questa carta.
+      Row {
+        spacing: Theme.spacingS
+        visible: root.swatches.length > 0
+        opacity: root.swatchesFor === root.centerPath ? 1 : 0.35
+
+        Behavior on opacity {
+          NumberAnimation { duration: Theme.durFast }
+        }
+
+        Repeater {
+          model: root.swatches
+
+          delegate: Rectangle {
+            required property var modelData
+            width:  Theme.iconM
+            height: Theme.iconM
+            radius: Theme.radiusS
+            antialiasing: true
+            color: modelData
+            border.width: 1
+            border.color: Theme.border
+
+            Behavior on color {
+              ColorAnimation { duration: Theme.durSlow }
             }
           }
         }

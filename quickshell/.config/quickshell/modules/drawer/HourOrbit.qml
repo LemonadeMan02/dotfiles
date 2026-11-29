@@ -10,17 +10,21 @@ import "../../services"
 Item {
   id: root
 
-  // [{ time, temp, icon }] da Weather.hoursFor(); la prima va davanti, al centro.
+  // [{ time, temp, icon, rain }] da Weather.hoursFor(); la prima va davanti, al centro.
   property var hours: []
   // Oggi la prima e' l'ora corrente: evidenziata. Gli altri giorni no.
   property bool highlightFirst: false
 
   default property alias content: center.data
 
+  // Sotto questa probabilita' la pioggia non si mostra: sarebbe rumore su ogni scheda.
+  readonly property int rainThreshold: 20
+
   // Scheda a riposo; davanti viene ingrandita, dietro rimpicciolita.
   readonly property int cardW: Theme.chipHeight * 3 / 2
   readonly property int cardH: Theme.chipHeight * 5 / 2
-  readonly property real minScale: 0.7
+  // 0.8 e non meno: in fondo all'orbita l'ora deve restare leggibile.
+  readonly property real minScale: 0.8
   readonly property real maxScale: 1.05
 
   // Semiassi: il verticale fissa l'altezza, l'orizzontale segue la larghezza disponibile.
@@ -97,7 +101,7 @@ Item {
       y: root.height / 2 + Math.sin(card.angle) * root.ry - height / 2
       z: card.depth
       scale: root.minScale + (root.maxScale - root.minScale) * card.depth
-      opacity: 0.45 + 0.55 * card.depth
+      opacity: 0.6 + 0.4 * card.depth
 
       radius: Theme.radiusS
       antialiasing: true
@@ -130,6 +134,17 @@ Item {
           color: card.current ? Theme.onInverse : Theme.foreground
           font.family: Theme.fontFamily
           font.pixelSize: Theme.fontS
+          font.weight: Theme.weightBold
+        }
+
+        // Probabilita' di pioggia: opacita' e non visible, cosi' le schede restano allineate.
+        Text {
+          Layout.alignment: Qt.AlignHCenter
+          opacity: (card.modelData.rain ?? 0) >= root.rainThreshold ? 1 : 0
+          text: Math.round(card.modelData.rain ?? 0) + "%"
+          color: card.current ? Theme.onInverse : Theme.rain
+          font.family: Theme.fontFamily
+          font.pixelSize: Theme.fontXs
           font.weight: Theme.weightBold
         }
       }

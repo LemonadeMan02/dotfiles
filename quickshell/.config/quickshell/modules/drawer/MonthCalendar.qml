@@ -24,7 +24,7 @@ ColumnLayout {
   signal picked(var day)
 
   // Qt conta lunedi'=1..domenica=7, JavaScript domenica=0..sabato=6: % 7 li allinea.
-  readonly property int weekStart: Qt.locale().firstDayOfWeek % 7
+  readonly property int weekStart: Time.locale.firstDayOfWeek % 7
 
   // Sei settimane fisse: l'altezza non salta fra mesi da 5 e da 6 righe.
   readonly property var cells: {
@@ -82,7 +82,7 @@ ColumnLayout {
 
     // Click sul titolo: torna a oggi.
     Text {
-      text: Qt.locale().standaloneMonthName(root.month, Locale.LongFormat) + " " + root.year
+      text: Time.locale.standaloneMonthName(root.month, Locale.LongFormat) + " " + root.year
       color: titleHover.hovered ? Theme.accent : Theme.foreground
       font.family: Theme.fontFamily
       font.pixelSize: Theme.fontL
@@ -164,7 +164,7 @@ ColumnLayout {
       delegate: Text {
         required property int index
 
-        text: Qt.locale().dayName((root.weekStart + index) % 7, Locale.ShortFormat).slice(0, 2)
+        text: Time.locale.dayName((root.weekStart + index) % 7, Locale.ShortFormat).slice(0, 2)
         color: Theme.muted
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontS

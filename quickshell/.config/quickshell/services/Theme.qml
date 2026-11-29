@@ -135,6 +135,8 @@ Singleton {
   readonly property color accent:        c.primary
   readonly property color onAccent:      c.primaryFg
   readonly property color urgent:        c.red
+  // Pioggia nei grafici del meteo: l'unico dato con un colore suo.
+  readonly property color rain:          c.blue
   readonly property color onUrgent:      c.redFg
 
   // Contenitori invertiti rispetto allo sfondo: chiari col tema scuro, scuri col chiaro.
@@ -173,6 +175,8 @@ Singleton {
   readonly property int iconXs: 15
   readonly property int iconM:  22
   readonly property int iconL:  30
+  // Solo per l'icona della condizione nella pagina meteo, accanto alla temperatura.
+  readonly property int iconXl: 56
 
   // Peso dei caratteri: cambiando questi due cambia tutta la shell.
   readonly property int weightNormal: Font.Medium

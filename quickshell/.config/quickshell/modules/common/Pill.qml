@@ -10,6 +10,9 @@ Rectangle {
   default property alias content: layout.data
   property alias spacing: layout.spacing
 
+  // Elementi disegnati sulla pill ma fuori dal layout (es. una linea di avanzamento).
+  property alias overlay: overlayItem.data
+
   property int paddingH: Theme.spacingL
   property int paddingV: Theme.spacingM
 
@@ -52,6 +55,11 @@ Rectangle {
     parent: root
     enabled: root.interactive
     onTapped: root.clicked()
+  }
+
+  Item {
+    id: overlayItem
+    anchors.fill: parent
   }
 
   // centerIn: con altezza fissa il contenuto resta centrato qualunque sia la sua altezza.

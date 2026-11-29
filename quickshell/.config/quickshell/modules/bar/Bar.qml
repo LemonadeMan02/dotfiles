@@ -64,6 +64,22 @@ Scope {
           }
 
           MediaWidget { id: media }
+
+          // Avanzamento del brano: linea sottile sul fondo, rientrata quanto il raggio
+          // perche' non sbordi dagli angoli. Un passo al secondo, reso continuo dal Behavior.
+          overlay: Rectangle {
+            x: Theme.radiusM
+            y: mediaPill.height - height - Theme.spacingXs
+            width: (mediaPill.width - Theme.radiusM * 2) * media.progress
+            height: 2
+            radius: 1
+            color: Theme.accent
+            visible: media.progress > 0
+
+            Behavior on width {
+              NumberAnimation { duration: 1000 }
+            }
+          }
         }
       }
 
